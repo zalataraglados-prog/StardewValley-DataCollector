@@ -54,6 +54,12 @@ with (root / "events.jsonl").open(encoding="utf-8") as stream:
 
 机器第一次进入观察范围时可能只有后值。`before_known=false` 不表示机器此前为空。引用编号只在段内用于关联。物体列表变化不代表一切内部字段变化。不要将掉落物消失直接标作玩家拾取。
 
+## 跨夜与结算
+
+游戏进入下一天后，上一晚的出货结算页可能仍然可见。从 v0.1.1 开始，同一轮录制以页面实例去重，每个页面只产生一条 `shipping_settlement_observed`。不同日期即使物品和金额相同也会分别记录。合并历史版数据或手动启停的多轮数据时，可按 `payload.settlement.page_id` 识别重复观察。不要按金额或日期去重。
+
+分段边界是 `DayStarted`。在这之前，游戏可能已更新日期，`saving` 和菜单事件可能携带次日日期。需要确定游戏内日期时请读取事件自身的时间锚点。
+
 ## 快照边界
 
 `state` 包含 game_anchor、player_detail、player、world、current_location 和 farm。当前位置就是农场时 farm 为 null，农场数据已在 current_location。物品以 qualified_item_id、stack、quality 和运行时类型描述。作物记录生长阶段、阶段天数、死亡和成熟标记，土壤状态为游戏原始数值。地图仅记录对象、地形要素与角色，未导出地图素材、完整碰撞层或每个容器的全部内容。

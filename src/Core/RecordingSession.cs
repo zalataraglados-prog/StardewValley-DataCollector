@@ -11,7 +11,7 @@ internal sealed class RecordingSession
     private readonly Channel<Pending> queue;
     private readonly Task drain;
     private readonly string label;
-    private readonly string runId;
+    public string RunId { get; }
     private readonly object gate = new();
     private readonly List<object> snapshots = new();
     private long sequence;
@@ -26,7 +26,7 @@ internal sealed class RecordingSession
     public RecordingSession(string parent, string runId, string label, int capacity = 4096)
     {
         this.label = label;
-        this.runId = runId;
+        RunId = runId;
         Root = Path.Combine(parent, SessionId);
         Directory.CreateDirectory(Path.Combine(Root, "snapshots"));
         queue = Channel.CreateBounded<Pending>(new BoundedChannelOptions(capacity)
@@ -86,7 +86,7 @@ internal sealed class RecordingSession
                     new { stop_reason = stopReason, snapshot_count = snapshots.Count });
             var manifest = new
             {
-                schema_version = "sdv.session.v1", session_id = SessionId, run_id = runId,
+                schema_version = "sdv.session.v1", session_id = SessionId, run_id = RunId,
                 label, event_count = sequence, stop_reason = stopReason,
                 event_log = Describe("events.jsonl"), snapshots
             };

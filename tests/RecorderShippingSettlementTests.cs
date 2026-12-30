@@ -36,7 +36,7 @@ public sealed class RecorderShippingSettlementTests
     }
 
     [Fact]
-    public async Task StillOpenPageIsRecordedOncePerSessionButHasOneSettlementIdentity()
+    public async Task StillOpenPageIsRecordedOncePerRunButHasOneSettlementIdentity()
     {
         var root = Directory.CreateTempSubdirectory("recorder-reopen-");
         try
@@ -48,10 +48,10 @@ public sealed class RecorderShippingSettlementTests
             var samePriceOtherPage = new Menu().Add(3, Bar, 120, 120);
             foreach (var page in new Menu?[] { menu, menu, menu, null, samePriceOtherPage })
             {
-                var recording = new RecordingSession(root.FullName, "fixture", "synthetic");
+                var recording = new RecordingSession(root.FullName, Guid.NewGuid().ToString("N"), "synthetic");
                 for (int tick = 0; tick < 3; tick++)
                 {
-                    var settlement = facts.ReadOnce<Menu, Stack>(recording, page, Total, static item => item);
+                    var settlement = facts.ReadOnce<Menu, Stack>(recording.RunId, page, Total, static item => item);
                     if (settlement is not null)
                         recording.Enqueue("shipping_settlement_observed", new { game_tick = tick, settlement });
                 }
@@ -82,7 +82,19 @@ public sealed class RecorderShippingSettlementTests
     }
 
     private readonly ShippingSettlementFacts facts = new();
-    private readonly object sessionKey = new();
+    [Fact]
+    public void AVisibleSettlementSurvivesDayRotationWithoutCountingTwice()
+    {
+        var page = new Menu().Add(0, Crop, 70, 35);
+        var other = new Menu().Add(0, Crop, 70, 35);
+        var first = Read(page);
+        Assert.NotNull(first);
+        var sameRun = new string(sessionKey.ToCharArray());
+        Assert.Null(facts.ReadOnce<Menu, Stack>(sameRun, page, Total, static item => item));
+        Assert.NotEqual(first.page_id, Read(other)!.page_id);
+    }
+
+    private readonly string sessionKey = "run";
     private ShippingSettlementFacts.Summary? Read(Menu? menu) =>
         facts.ReadOnce<Menu, Stack>(sessionKey, menu, Total, static item => item);
 
@@ -151,7 +163,7 @@ public sealed class RecorderShippingSettlementTests
         var root = Directory.CreateTempSubdirectory("recorder-settlement-");
         try
         {
-            var session = new RecordingSession(root.FullName, "fixture", "synthetic");
+            var session = new RecordingSession(root.FullName, Guid.NewGuid().ToString("N"), "synthetic");
             var pending = new ReceiverFacts().ObserveBin(new(1, false, 1, 1), 1, false,
                 [new ReceiverFacts.Shipment(new(2, Bar.qualified_item_id, 0, 1), 120)]);
             session.Enqueue("shipping_bin_observed", new { bin = pending });

@@ -9,24 +9,23 @@ internal sealed class ShippingSettlementFacts
     internal sealed record Summary(int? total_price, bool summary_items_readable, Row[]? rows,
         string page_id, bool previously_observed);
 
-    // The page can outlive every session that saw it. Neither weak key is
-    // retained, and page identity never depends on the date or the proceeds.
+    // A shipping page can span DayStarted. Deduplicate across segments of one
+    // run, without merging distinct pages with identical items or proceeds.
     private sealed class Page
     {
         public string Id { get; } = Guid.NewGuid().ToString("N");
-        public ConditionalWeakTable<object, object> Sessions { get; } = new();
+        public HashSet<string> Runs { get; } = new(StringComparer.Ordinal);
     }
 
     private readonly ConditionalWeakTable<object, Page> pages = new();
 
-    internal Summary? ReadOnce<TMenu, TItem>(object session, TMenu? menu, int totalCategory,
+    internal Summary? ReadOnce<TMenu, TItem>(string runId, TMenu? menu, int totalCategory,
         Func<TItem, WorldChangeFacts.Stack> read) where TMenu : class where TItem : class
     {
         if (menu is null) return null;
         var previouslyObserved = pages.TryGetValue(menu, out var page);
         page ??= pages.GetOrCreateValue(menu);
-        if (page.Sessions.TryGetValue(session, out _)) return null;
-        page.Sessions.Add(session, new object());
+        if (!page.Runs.Add(runId)) return null;
 
         T? Field<T>(string name) where T : class
         {

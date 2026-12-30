@@ -5,11 +5,21 @@ A standalone SMAPI mod for collecting structured single-player demonstrations in
 
 从一条按键事件出发，可以查到当时的游戏刻、人物位置、朝向、体力和选中物品，再按事件顺序查看背包、箱子或机器随后发生了什么。采集器不推断玩家意图，不给动作打分，不执行游戏操作。没有截图、视频、回放、模型或后台服务。
 
+**[v0.1.1 正式版下载](https://github.com/zalataraglados-prog/StardewValley-DataCollector/releases/download/v0.1.1/StardewDataCollector-0.1.1.zip)** · [PolyForm Noncommercial 1.0.0](LICENSE)
+
+## 许可 / License
+
+Copyright (c) 2026 zalataraglados-prog
+
+本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE)，公开提供源码，供非商业使用。商业使用、转售和收费整合包请事先联系权利人另行授权。许可对教育机构、公共研究机构等规定了特定的允许用途。再分发须遵守许可中的通知要求，具体范围以[官方条款](https://polyformproject.org/licenses/noncommercial/1.0.0)为准。
+
+Source available under the [PolyForm Noncommercial License 1.0.0](LICENSE). For commercial use or resale outside the permitted purposes, obtain separate permission from the copyright holder. Include the license or its URL and any required notices when redistributing.
+
 ## 安装与第一次采集
 
 在 Windows 11、星露谷物语 1.6.15、SMAPI 4.5.2 单人模式下验证。建议先用测试存档试录一分钟。
 
-1. 从 [Releases](https://github.com/zalataraglados-prog/StardewValley-DataCollector/releases) 下载 `StardewDataCollector-0.1.0.zip`，解压到游戏的 `Mods`。确认有 `Mods/StardewDataCollector/manifest.json` 和同目录的 DLL。只需这一个 Mod 和 SMAPI。
+1. 从 [Releases](https://github.com/zalataraglados-prog/StardewValley-DataCollector/releases) 下载 `StardewDataCollector-0.1.1.zip`，解压到游戏的 `Mods`。确认有 `Mods/StardewDataCollector/manifest.json`、同目录的 DLL 和 `LICENSE.txt`。只需这一个 Mod 和 SMAPI。
 2. 通过 SMAPI 启动并载入单人存档。默认关闭录制。在 **SMAPI 控制台**输入 `sdc_start morning`。走几步，打开背包，再输入 `sdc_mark backpack` 添加标记与快照。
 3. 输入 `sdc_stop`，等控制台出现 `Sealed`。用 `sdc_status` 查看状态。成品位于 Mod 下的 `Recordings/session-…/`。更新或删除 Mod 前先备份录制目录。
 4. 可选校验使用 Python 3.10+，从本仓库下载 [verify.py](tools/verify.py)，运行 `python verify.py "完整的单次 session 目录路径"`。输出 `OK` 表示清单、文件哈希、事件顺序和快照关联通过检查。没有完成清单的目录应排除。
@@ -58,4 +68,4 @@ python -m unittest discover -s tests -p "test_*.py"
 python tools/package.py
 ```
 
-The build does not deploy to the game. The package in `artifacts/` includes only the manifest and the collector DLL.
+The build does not deploy to the game. The package in `artifacts/` includes the manifest, the collector DLL and the full license text.
