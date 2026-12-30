@@ -1,0 +1,10 @@
+{
+  "Name": "Stardew Data Collector",
+  "Author": "zalataraglados-prog",
+  "Version": "0.1.0",
+  "Description": "Opt-in, local-only collection of structured gameplay data for single-player demonstrations.",
+  "UniqueID": "zalataraglados.StardewDataCollector",
+  "EntryDll": "StardewDataCollector.dll",
+  "MinimumApiVersion": "4.5.2",
+  "UpdateKeys": []
+}
